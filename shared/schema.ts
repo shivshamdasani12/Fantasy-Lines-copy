@@ -1,14 +1,43 @@
-import { pgTable, varchar, timestamp } from 'drizzle-orm/pg-core';
+// Import Drizzle ORM functions for creating PostgreSQL tables and columns
+import {
+  pgTable,        // Creates a new table
+  text,           // Text column (unlimited length)
+  varchar,        // Variable character column (with length limit)
+  timestamp,      // Date and time column
+  jsonb,          // JSON data column (for complex data)
+  index,          // Database index for faster queries
+  integer,        // Whole number column
+  boolean,        // True/false column
+  decimal,        // Decimal number column (for precise numbers)
+  serial,         // Auto-incrementing number column
+} from "drizzle-orm/pg-core";
+// For defining relationships between tables
+import { relations } from "drizzle-orm";
 
+
+// ============================================================================
+// AUTHENTICATION TABLES 
+// ============================================================================
+
+// User storage table - stores information about registered users
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
+    id: varchar("id").primaryKey().notNull(), // Unique user ID
+    email:  varchar("email").unique(),
+    firstName: varchar("first_name"),
+    lastName: varchar("last_name"),
+    tokenBalance: integer("token_balance").default(1000), // Mock tokens for betting (starts with 1000)
+    createdAt: timestamp("created_at").defaultNow(), // When account was created
+    updatedAt: timestamp("updated_at").defaultNow(), // When account was last updated
+})
 
-export type User = typeof users.$inferSelect;
+//automatically create a typescript type for a row returned from the table of users
+export type User = typeof users.$inferSelect
+
+//Infers the shape of data you’re allowed to insert into or update the users table.
 export type UpsertUser = typeof users.$inferInsert;
 
+// ============================================================================
+// FANTASY FOOTBALL LEAGUE TABLES
+// ============================================================================
+
+// Fantasy Leagues - represents a group of people playing fantasy football together
