@@ -21,11 +21,11 @@ import { relations } from "drizzle-orm";
 
 // User storage table - stores information about registered users
 export const users = pgTable("users", {
-    id: varchar("id").primaryKey().notNull(), // Unique user ID
+    id: varchar("id").primaryKey().notNull(), // Unique user ID of Fantasy Lines
     email:  varchar("email").unique(),
     firstName: varchar("first_name"),
     lastName: varchar("last_name"),
-    tokenBalance: integer("token_balance").default(1000), // Mock tokens for betting (starts with 1000)
+    tokenBalance: integer("token_balance").default(10000), // Mock tokens for betting (starts with 1000)
     createdAt: timestamp("created_at").defaultNow(), // When account was created
     updatedAt: timestamp("updated_at").defaultNow(), // When account was last updated
 })
@@ -40,4 +40,19 @@ export type UpsertUser = typeof users.$inferInsert;
 // FANTASY FOOTBALL LEAGUE TABLES
 // ============================================================================
 
-// Fantasy Leagues - represents a group of people playing fantasy football together
+
+export const leagues = pgTable("leagues", {
+  id: varchar("id").primaryKey().notNull(), // External league ID (e.g., from Sleeper)
+  platform: varchar("platform").notNull(), // 'sleeper', 'espn', etc.
+  name: varchar("name"),
+  status: varchar("status"),
+  season: varchar("season"),
+  sport: varchar("sport"),
+  createdAt: timestamp("created_at").defaultNow(),
+})
+
+export const userLeagues = pgTable("user_leagues", {
+  id: serial("id").primaryKey(), // internal incremented ID
+  userId: varchar("user_id").references(() => users.id),
+  leagueId: varchar("league_id").references(() => leagues.id)
+})

@@ -38,7 +38,7 @@ export class SleeperAPI {
     }
 
     // Get all leagues for a user - parameters: userID, season, type_of_sport
-    async getUserLeaguesFromUserIdAndSportAndSeason(userId: string, season: string,type_of_sport: string) {
+    async getUserLeaguesFromUserIdAndSportAndSeason(userId: string, season: string, type_of_sport: string) {
         try {
             console.log(`Fetching leagues for user ${userId} in season ${season}`);
             const response = await fetch(`${this.baseUrl}/user/${userId}/leagues/${type_of_sport}/${season}`)
@@ -92,5 +92,20 @@ export class SleeperAPI {
         throw error;
         }
     }
+ 
+    // Get all players from a sports league - parameters: type_of_sport
+    async getAllPlayers(type_of_sport: string) {
+        try {
+            const response = await fetch(`${this.baseUrl}/players/${type_of_sport}`)
+            if (!response.ok)
+                throw new Error(`Failed to fetch all players from the ${type_of_sport}`);
+            return await response.json()
+        } catch (error) {
+            console.error('Error fetching all players:', error);
+            throw error;
+        }
+    }
 
 }
+
+export const sleeperAPI = new SleeperAPI()
