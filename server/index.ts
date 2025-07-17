@@ -1,5 +1,9 @@
 // Import the Express framework
 import express from 'express';
+import { db } from './db';
+import { users } from '../shared/schema';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 
 // Create a new Express application instance
 const app = express();
@@ -16,7 +20,59 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server running' });
 });
 
+// Signup endpoint
+app.post('/api/auth/signup', async (req, res) => {
+  const { email, password, firstName, lastName } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+  try {
+    // Check if user already exists
+    const existing = await db.select().from(users).where(users.email.eq(email));
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'User already exists.' });
+    }
+    // Hash password
+    const passwordHash = await bcrypt.hash(password, 10);
+    // Create user
+    const [user] = await db.insert(users).values({
+      id: crypto.randomUUID(),
+      email,
+      firstName,
+      lastName,
+      passwordHash,
+      emailVerified: false,
+    }).returning();
+    // Issue JWT
+    const token = jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '1h' });
+    res.status(201).json({ token, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName } });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error.' });
+  }
+});
+
+// Login endpoint
+app.post('/api/auth/login', async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+  try {
+    const [user] = await db.select().from(users).where(users.email.eq(email));
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+    const token = jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '1h' });
+    res.json({ token, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName } });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error.' });
+  }
+});
+
 // Start the server and listen on the specified port
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  console.log(`

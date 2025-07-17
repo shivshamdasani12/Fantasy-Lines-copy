@@ -25,7 +25,11 @@ export const users = pgTable("users", {
     email:  varchar("email").unique(),
     firstName: varchar("first_name"),
     lastName: varchar("last_name"),
+    passwordHash: varchar("password_hash").notNull(),
+    emailVerified: boolean("email_verified").default(false),
     tokenBalance: integer("token_balance").default(10000), // Mock tokens for betting (starts with 1000)
+    passwordHash: varchar("password_hash", { length: 255 }), // Hashed password
+    emailVerified: boolean("email_verified").default(false), // Email verification status
     createdAt: timestamp("created_at").defaultNow(), // When account was created
     updatedAt: timestamp("updated_at").defaultNow(), // When account was last updated
 })
