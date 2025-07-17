@@ -46,6 +46,7 @@ export const leagues = pgTable("leagues", {
   platform: varchar("platform").notNull(), // 'sleeper', 'espn', etc.
   name: varchar("name"),
   status: varchar("status"),
+  total_rosters: varchar("total_rosters"), //number of teams in the league
   season: varchar("season"),
   sport: varchar("sport"),
   createdAt: timestamp("created_at").defaultNow(),
