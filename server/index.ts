@@ -4,6 +4,7 @@ import { db } from './db';
 import { users } from '../shared/schema';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { eq } from "drizzle-orm";
 
 // Create a new Express application instance
 const app = express();
@@ -28,7 +29,7 @@ app.post('/api/auth/signup', async (req, res) => {
   }
   try {
     // Check if user already exists
-    const existing = await db.select().from(users).where(users.email.eq(email));
+    const existing = await db.select().from(users).where(eq(users.email, email));
     if (existing.length > 0) {
       return res.status(409).json({ error: 'User already exists.' });
     }
@@ -58,7 +59,7 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
   try {
-    const [user] = await db.select().from(users).where(users.email.eq(email));
+    const [user] = await db.select().from(users).where(eq(users.email, email));
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
@@ -71,8 +72,8 @@ app.post('/api/auth/login', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Internal server error.' });
   }
-});
+})
 
 // Start the server and listen on the specified port
 app.listen(PORT, () => {
-  console.log(`
+  console.log(`Server is running on port ${PORT}`)})
