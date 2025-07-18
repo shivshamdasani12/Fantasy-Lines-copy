@@ -1,3 +1,8 @@
+import dotenv from 'dotenv';
+dotenv.config();
+console.log("Loaded DATABASE_URL:", process.env.DATABASE_URL);
+
+
 // Import the Express framework
 import express from 'express';
 import { db } from './db';
@@ -5,6 +10,27 @@ import { users } from '../shared/schema';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { eq } from "drizzle-orm";
+import type { Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
+declare module 'express-serve-static-core' {
+  interface Request {
+    user?: any;
+  }
+}
+
+// JWT authentication middleware
+function authMiddleware(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Expect 'Bearer <token>'
+  if (!token) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+  jwt.verify(token, process.env.JWT_SECRET || 'devsecret', (err, user) => {
+    if (err) return res.status(403).json({ error: 'Invalid token' });
+    req.user = user;
+    next();
+  });
+}
 
 // Create a new Express application instance
 const app = express();
@@ -48,6 +74,7 @@ app.post('/api/auth/signup', async (req, res) => {
     const token = jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '1h' });
     res.status(201).json({ token, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName } });
   } catch (err) {
+    console.error('Signup error:', err); // ← this is key
     res.status(500).json({ error: 'Internal server error.' });
   }
 });
@@ -73,6 +100,15 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(500).json({ error: 'Internal server error.' });
   }
 })
+
+// Get current user (protected route)
+app.get('/api/auth/me', authMiddleware, (req, res) => {
+  res.json({ user: req.user });
+});
+
+app.get('/', (req, res) => {
+  res.send('Server is running!');
+});
 
 // Start the server and listen on the specified port
 app.listen(PORT, () => {
