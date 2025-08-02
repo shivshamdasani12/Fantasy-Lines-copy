@@ -5,6 +5,10 @@
     "server",
     "shared"
   ],
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "push": "drizzle-kit push"
+  },
   "devDependencies": {
     "drizzle-kit": "^0.31.4"
   }

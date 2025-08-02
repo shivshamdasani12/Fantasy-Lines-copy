@@ -7,8 +7,6 @@ import { Pool } from '@neondatabase/serverless';
 // Import Drizzle's ORM adapter for Neon serverless
 import { drizzle } from 'drizzle-orm/neon-serverless';
 
-console.log('DB in db.ts:', process.env.DATABASE_URL);
-
 // Create a connection pool using the database URL from your .env file
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL

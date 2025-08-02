@@ -21,7 +21,7 @@ import { relations } from "drizzle-orm";
 
 // User storage table - stores information about registered users
 export const users = pgTable("users", {
-    id: varchar("id").primaryKey().notNull(), // Unique user ID of Fantasy Lines
+    id: varchar("id").primaryKey().notNull(), // Unique user ID of Fantasy Lines - using crytpo
     email:  varchar("email").unique(),
     firstName: varchar("first_name"),
     lastName: varchar("last_name"),
@@ -36,7 +36,7 @@ export const users = pgTable("users", {
 export type User = typeof users.$inferSelect
 
 //Infers the shape of data you’re allowed to insert into or update the users table.
-export type UpsertUser = typeof users.$inferInsert;
+export type UpsertUser = typeof users.$inferInsert
 
 // ============================================================================
 // FANTASY FOOTBALL LEAGUE TABLES
@@ -54,8 +54,28 @@ export const leagues = pgTable("leagues", {
   createdAt: timestamp("created_at").defaultNow(),
 })
 
+export type League = typeof leagues.$inferSelect
+
+export type UpsertLeague = typeof leagues.$inferInsert
+
 export const userLeagues = pgTable("user_leagues", {
   id: serial("id").primaryKey(), // internal incremented ID
   userId: varchar("user_id").references(() => users.id),
   leagueId: varchar("league_id").references(() => leagues.id)
+})
+
+export type UserLeague = typeof userLeagues.$inferSelect
+
+export type UpsertUserLeague = typeof userLeagues.$inferInsert
+
+
+// ============================================================================
+// BET TABLES 
+// ============================================================================
+
+export const bets = pgTable("bets", {
+  id: varchar("id").primaryKey().notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  conclusionAt: timestamp("conclusion_at").defaultNow(),
+
 })
