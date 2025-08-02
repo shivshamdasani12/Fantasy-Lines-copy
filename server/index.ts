@@ -92,11 +92,11 @@ app.post('/api/auth/login', async (req, res) => {
   try {
     const [user] = await db.select().from(users).where(eq(users.email, email));
     if (!user) {
-      return res.status(401).json({ error: 'Invalid credentials.' });
+      return res.status(401).json({ error: 'Invalid Username or Password.' });
     }
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
-      return res.status(401).json({ error: 'Invalid credentials.' });
+      return res.status(401).json({ error: 'Invalid Username or Password.' });
     }
     const token = jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '1h' });
     res.json({ token, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName } });
