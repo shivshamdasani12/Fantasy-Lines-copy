@@ -12,6 +12,8 @@ import jwt from 'jsonwebtoken';
 import { eq } from "drizzle-orm";
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import cors from 'cors';
+
 declare module 'express-serve-static-core' {
   interface Request {
     user?: any;
@@ -41,6 +43,8 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware: Tells Express to automatically parse JSON in incoming requests
 app.use(express.json());
+
+app.use(cors());
 
 // Define a basic GET endpoint for health checks
 app.get('/api/health', (req, res) => {
