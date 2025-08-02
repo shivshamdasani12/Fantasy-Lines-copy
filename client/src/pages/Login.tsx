@@ -1,51 +1,38 @@
+import { useState } from "react";
 
 export default function Login() {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      localStorage.setItem("token", data.token);
+      setSuccess(true);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("An unknown error occurred.");
+      }
+    }
+  };
+
   return (
-    <h1>Not Implemented: Login Page</h1>
-  )
+    <form onSubmit={handleSubmit}>
+      <input name="email" placeholder="Email" onChange={(e) => setForm({...form, email: e.target.value})} required />
+      <input name="password" type="password" placeholder="Password" onChange={(e) => setForm({...form, password: e.target.value})} required />
+      <button type="submit">Log In</button>
+      {error && <div style={{color: "red"}}>{error}</div>}
+      {success && <div>Login successful!</div>}
+    </form>
+  );
 }
-
-
-
-// async function handleLogin(e) {
-//   e.preventDefault();
-//   const res = await fetch("http://localhost:3000/api/auth/login", {
-//     method: "POST",
-//     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify({
-//       email: "test@example.com",
-//       password: "password123",
-//     }),
-//   });
-
-//   const data = await res.json();
-//   if (res.ok) {
-//     localStorage.setItem("authToken", data.token); // Save JWT
-//     console.log("Logged in:", data.user);
-//   } else {
-//     alert(data.error);
-//   }
-// }
-
-// function logout() {
-//   localStorage.removeItem("authToken");
-//   window.location.reload(); // or redirect to login
-// }
-
-// async function fetchUser() {
-//   const token = localStorage.getItem("authToken");
-//   if (!token) return null;
-
-//   const res = await fetch("http://localhost:3000/api/auth/me", {
-//     headers: {
-//       Authorization: `Bearer ${token}`,
-//     },
-//   });
-
-//   if (res.ok) {
-//     const data = await res.json();
-//     return data.user;
-//   } else {
-//     return null;
-//   }
-// }
