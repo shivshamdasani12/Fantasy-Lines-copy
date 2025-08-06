@@ -16,8 +16,8 @@ function App() {
         {/* Protected Routes*/}
 
         <Route element={<ProtectedLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/myleagues" element={<MyLeague />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/myleagues" element={<MyLeague />} />
         </Route>
       </Routes>
   )

@@ -4,9 +4,9 @@ import { useAuth } from '../contexts/AuthContext';
 import Navbar from '../components/Navbar';
 
 export default function ProtectedLayout() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
 
-  if (!user || !token) {
+  if (!token) {
     return <Navigate to="/login" replace />;
   }
 
