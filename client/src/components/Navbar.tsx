@@ -14,6 +14,7 @@ export default function Navbar() {
     <nav style={{ padding: '1rem', borderBottom: '1px solid #ccc' }}>
       <Link to="/dashboard" style={{ marginRight: '1rem' }}>Dashboard</Link>
       <Link to="/myleagues" style={{ marginRight: '1rem' }}>My Leagues</Link>
+      <Link to="/livebets" style={{ marginRight: '1rem' }}>Live Bets</Link>
       <button onClick={handleLogout}>Logout</button>
     </nav>
   );

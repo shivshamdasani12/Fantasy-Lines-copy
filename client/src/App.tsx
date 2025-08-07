@@ -5,6 +5,7 @@ import Signup from './pages/Signup'
 import Login from './pages/Login'
 import ProtectedLayout from './components/ProtectedLayout'
 import MyLeague from './pages/MyLeague'
+import LiveBets from './pages/LiveBets'
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route element={<ProtectedLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/myleagues" element={<MyLeague />} />
+          <Route path="/livebets" element={<LiveBets/>} />
         </Route>
       </Routes>
   )

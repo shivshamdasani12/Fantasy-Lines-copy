@@ -12,6 +12,7 @@ export default function Dashboard() {
   return (
     <div>
       <h1>Welcome, {displayName}</h1>
+      <h2>Token Balance: {user?.tokenBalance}</h2>
     </div>
   )
 }
