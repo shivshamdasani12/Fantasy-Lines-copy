@@ -26,19 +26,26 @@ export class SleeperAPI {
     // Get user information from Sleeper username
     async getUserInformationFromUsername(username: string) {
         try {
-            const response = await fetch(`${this.baseUrl}/user/${username}`)
+            const response = await fetch(`${this.baseUrl}/user/${username}`);
             if (!response.ok) {
-                throw new Error(`User ${username} not found on Sleeper`);
+            throw new Error(`User ${username} not found on Sleeper (status ${response.status})`);
             }
-            return await response.json()
-        } catch(error) {
-            console.error('Error Fetching Sleeper user:', error)
-            throw error
+
+            const data = await response.json();
+
+            if (!data) {
+            throw new Error(`User ${username} not found on Sleeper (empty response)`);
+            }
+            return data;
+        } catch (error) {
+            console.error('Error fetching Sleeper user:', error);
+            throw error;
         }
     }
 
+
     // Get all leagues for a user - parameters: userID, season, type_of_sport
-    async getUserLeaguesFromUserIdAndSportAndSeason(userId: string, season: string, type_of_sport: string) {
+    async getUserLeaguesFromUserIdAndSportAndSeason(userId: string, type_of_sport: string, season: string) {
         try {
             console.log(`Fetching leagues for user ${userId} in season ${season}`);
             const response = await fetch(`${this.baseUrl}/user/${userId}/leagues/${type_of_sport}/${season}`)

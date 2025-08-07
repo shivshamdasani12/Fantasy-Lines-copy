@@ -3,6 +3,7 @@ dotenv.config();
 console.log("Loaded DATABASE_URL:", process.env.DATABASE_URL);
 
 
+
 // Import the Express framework
 import express from 'express';
 import { db } from './db';
@@ -19,6 +20,10 @@ declare module 'express-serve-static-core' {
     user?: any;
   }
 }
+
+// ============================================================================
+  // AUTHENTICATION ROUTES - Handle user login and profile data
+  // ============================================================================
 
 // JWT authentication middleware
 function authMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -45,11 +50,6 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use(cors());
-
-// Define a basic GET endpoint for health checks
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Server running' });
-});
 
 // Signup endpoint
 app.post('/api/auth/signup', async (req, res) => {
@@ -126,3 +126,49 @@ app.get('/', (req, res) => {
 // Start the server and listen on the specified port
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`)})
+
+
+// ============================================================================
+// SLEEPER API ROUTES - Handle Sleeper fantasy football integration
+// ============================================================================
+import { sleeperAPI } from './sleeper';
+
+// GET /api/sleeper/user/:username - Verify Sleeper username exists
+
+app.get('/api/sleeper/user/:username', async (req, res) => {
+  try {
+    const userInfo = await sleeperAPI.getUserInformationFromUsername(req.params.username)
+    res.json(userInfo)
+  } catch (err) {
+    res.status(404).json({ error: 'Sleeper user not found'})
+  }
+})
+
+// GET /api/user/leagues/:username/:sport/:season
+app.get('/api/user/leagues/:username/:sport/:season', async (req, res) => {
+  try {
+    const { username, sport, season } = req.params;
+
+    // Step 1: Get user_id from username
+    const user = await sleeperAPI.getUserInformationFromUsername(username);
+    const userId = user.user_id;
+
+    // Step 2: Get leagues with user_id
+    const leagues = await sleeperAPI.getUserLeaguesFromUserIdAndSportAndSeason(userId, season, sport);
+
+    res.json(leagues);
+  } catch (error) {
+    console.error('Error fetching leagues by username:', error);
+    res.status(500).json({ error: 'Failed to fetch user leagues' });
+  }
+});
+
+app.get('/api/sleeper/leagues/:userId/:sport/:season', async (req, res) => {
+    try {
+      const leagues = await sleeperAPI.getUserLeaguesFromUserIdAndSportAndSeason(req.params.userId, req.params.sport, req.params.season);
+      res.json(leagues);
+    } catch (error) {
+      console.error('Error fetching user leagues:', error);
+      res.status(500).json({ error: 'Failed to fetch leagues from Sleeper' });
+    }
+  });
